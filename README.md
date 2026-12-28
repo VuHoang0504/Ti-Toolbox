@@ -15,7 +15,7 @@ Ti Toolbox giúp bạn thiết lập Windows nhanh hơn: cài nhiều ứng dụ
 - **Cấu hình chung:** 26 công tắc cho Windows Update, tính năng AI, chia sẻ tệp, vị trí, ngủ đông, Game Bar và nhiều mục khác.
 - **Tinh chỉnh giao diện:** 28 tùy chọn cho menu Start, menu chuột phải, File Explorer, hiệu ứng chuyển động và màn hình khóa.
 - **Cài đặt Windows:** 18 lối tắt tới các trang cài đặt của Windows.
-- **Tài khoản:** mỗi người giữ giao diện, ngôn ngữ, mục yêu thích và cấu hình riêng. Khi bật tài khoản online, mục yêu thích, giao diện và ngôn ngữ đi theo bạn sang máy khác. Có thể lưu cấu hình hiện tại rồi áp dụng lại sau.
+- **Tài khoản:** đăng nhập bằng Google hoặc email để giữ mục yêu thích, giao diện và ngôn ngữ trên mọi máy. Không đăng nhập vẫn dùng được ứng dụng.
 - **Ngôn ngữ và giao diện:** tiếng Việt, tiếng Anh, tiếng Trung giản thể; nền sáng hoặc tối.
 
 ![Trang cài phần mềm](docs/software.png)
@@ -44,7 +44,7 @@ File `.exe` chưa có chữ ký số, nên Windows SmartScreen có thể cảnh 
 
 ## Dữ liệu của bạn
 
-Nhật ký thay đổi và cấu hình đã lưu chỉ nằm trên máy bạn, trong `%LOCALAPPDATA%\TiToolbox`.
+Nhật ký thay đổi chỉ nằm trên máy bạn, trong `%LOCALAPPDATA%\TiToolbox`.
 
 - **Tài khoản online** (khi bản bạn dùng có cấu hình Firebase): Google Firebase lưu email, mật khẩu đã băm, mục yêu thích, giao diện và ngôn ngữ. Máy bạn giữ một bản sao để dùng khi mất mạng. Đăng nhập bằng Google thì không có mật khẩu nào được lưu. Quên mật khẩu thì đặt lại qua email. Nút **Xóa tài khoản** xóa dữ liệu cả trên mạng và trên máy đang dùng.
 - **Tài khoản trên máy** (khi không có cấu hình Firebase): không có gì được gửi đi. Mật khẩu được lưu dưới dạng băm và không khôi phục được nếu quên.

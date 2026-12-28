@@ -15,7 +15,7 @@ Ti Toolbox sets up Windows faster: install many apps in one go, switch Windows f
 - **General Configuration:** 26 switches for Windows Update, AI features, file sharing, location, hibernation, Game Bar and more.
 - **Interface Tweaks:** 28 options for the Start menu, context menu, File Explorer, animations and lock screen.
 - **Windows Settings:** 18 shortcuts to Windows Settings pages.
-- **Accounts:** each person keeps their own theme, language, favorites and configuration. With online accounts, favorites, theme and language follow them to other PCs. Each person can save the current configuration to apply it again later.
+- **Accounts:** sign in with Google or email to keep your favorites, theme and language on every PC. The app also works without signing in.
 - **Languages and themes:** English, Vietnamese and Simplified Chinese; light or dark.
 
 ![The Software page, in Vietnamese](docs/software.png)
@@ -109,7 +109,7 @@ $env:TITOOLBOX_SANDBOX = 'Software\TiToolbox.Tests\try'
 
 ## Data
 
-The change log and saved configurations stay on your PC, in `%LOCALAPPDATA%\TiToolbox`.
+The change log stays on your PC, in `%LOCALAPPDATA%\TiToolbox`.
 
 - **Online accounts** (when the build has a Firebase project): Google Firebase stores the email, hashed password, favorites, theme and language. Your PC keeps a copy for use without a connection. Signing in with Google stores no password. A forgotten password is reset by email. **Delete account** removes the data online and on the PC in use.
 - **Accounts on this PC** (without a Firebase project): nothing is sent. Passwords are stored hashed, and a forgotten one can't be recovered.

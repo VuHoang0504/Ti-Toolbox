@@ -16,6 +16,7 @@ public sealed partial class HomePage : Page
 {
     private readonly Dictionary<string, string> _links = LoadLinks();
     private bool _registering;
+    private bool _usingEmail;
     private CancellationTokenSource? _browser;
 
     public HomePage()
@@ -26,12 +27,14 @@ public sealed partial class HomePage : Page
         ThemeBox.ItemsSource = SettingsPage.ThemeNames;
         bool online = App.Session.Online is not null;
         AccountInfo.Text = online
-            ? Loc.T("Your favorites, theme and language follow you to other PCs. Saved configurations stay on this PC.")
-            : Loc.T("Keep your own theme, language and configuration. Accounts stay on this PC and passwords cannot be recovered.");
+            ? Loc.T("Sign in to keep your favorites, theme and language on every PC.")
+            : Loc.T("Keep your own favorites, theme and language. Accounts stay on this PC and passwords cannot be recovered.");
         NameBox.Header = online ? Loc.T("Email") : Loc.T("User name");
         NameBox.MaxLength = online ? 254 : 32;
         PrivacyText.Visibility = SyncText.Visibility = online ? Visibility.Visible : Visibility.Collapsed;
-        GoogleButton.Visibility = App.Session.Online?.OffersGoogle == true ? Visibility.Visible : Visibility.Collapsed;
+        // Without Google, the form is the only way in.
+        _usingEmail = App.Session.Online?.OffersGoogle != true;
+        GoogleButton.Visibility = _usingEmail ? Visibility.Collapsed : Visibility.Visible;
         ShowAccount();
         if (App.Session.Online?.State == SyncState.SignInAgain) ShowError(Loc.T("Please sign in again."));
     }
@@ -85,6 +88,8 @@ public sealed partial class HomePage : Page
         ProfilePanel.Visibility = !waiting && profile is not null ? Visibility.Visible : Visibility.Collapsed;
         if (profile is null)
         {
+            EmailPanel.Visibility = _usingEmail ? Visibility.Visible : Visibility.Collapsed;
+            EmailButton.Visibility = _usingEmail ? Visibility.Collapsed : Visibility.Visible;
             AccountTitle.Text = _registering ? Loc.T("Create an account") : Loc.T("Sign in");
             SubmitButton.Content = _registering ? Loc.T("Create account") : Loc.T("Sign in");
             ModeButton.Content = _registering ? Loc.T("I already have an account") : Loc.T("Create an account");
@@ -92,7 +97,8 @@ public sealed partial class HomePage : Page
             ResetButton.Visibility = App.Session.Online is null || _registering ? Visibility.Collapsed : Visibility.Visible;
             return;
         }
-        AccountTitle.Text = Loc.F("Welcome, {0}", profile.UserName);
+        AccountTitle.Text = Loc.T("Your account");
+        Picture.DisplayName = NameText.Text = profile.UserName;
         SyncText.Text = App.Session.Online?.State switch
         {
             SyncState.Offline => Loc.T("No connection. Changes are kept on this PC and sent later."),
@@ -100,10 +106,16 @@ public sealed partial class HomePage : Page
             _ => Loc.T("Your favorites, theme and language are synced."),
         };
         ThemeBox.SelectedIndex = (int)profile.Theme;
-        SavedText.Text = profile.SavedAt is DateTimeOffset saved
-            ? Loc.F("Last saved {0}", saved.LocalDateTime.ToString("g"))
-            : Loc.T("Save which settings are on and off, then apply them again at any time.");
-        ApplyButton.IsEnabled = profile.SavedTweaks is not null;
+    }
+
+    private void OnUseEmail(object sender, RoutedEventArgs e)
+    {
+        _usingEmail = true;
+        SignInError.IsOpen = false;
+        ShowAccount();
+        EmailPanel.UpdateLayout();
+        NameBox.Focus(FocusState.Programmatic);
+        PrivacyText.StartBringIntoView();
     }
 
     private void OnSwitchMode(object sender, RoutedEventArgs e)
@@ -203,64 +215,12 @@ public sealed partial class HomePage : Page
         SignInError.Message = message;
         SignInError.IsOpen = true;
         SignInError.UpdateLayout();
-        SubmitButton.StartBringIntoView();
+        SignInError.StartBringIntoView();
     }
 
     private async void OnThemeChanged(object sender, SelectionChangedEventArgs e)
     {
         if (App.Session.Profile is not null) await App.Session.SetThemeAsync((AppTheme)ThemeBox.SelectedIndex);
-    }
-
-    private async void OnSaveConfiguration(object sender, RoutedEventArgs e)
-    {
-        await App.Tweaks.RefreshAsync();
-        await App.Session.SaveTweaksAsync(App.Tweaks.Items.Where(i => i.IsAvailable).ToDictionary(i => i.Tweak.Key, i => i.IsOn));
-        ShowAccount();
-    }
-
-    private async void OnApplyConfiguration(object sender, RoutedEventArgs e)
-    {
-        if (App.Session.Profile?.SavedTweaks is not { } saved) return;
-        await App.Tweaks.RefreshAsync();
-        List<(TweakItem Item, bool On)> changes = [.. App.Tweaks.Items
-            .Where(i => i.IsAvailable && saved.TryGetValue(i.Tweak.Key, out bool on) && on != i.IsOn)
-            .Select(i => (i, !i.IsOn))];
-        if (changes.Count == 0)
-        {
-            await Dialogs.ShowAsync(Loc.T("Nothing to change"), Loc.T("This PC already matches your configuration."));
-            return;
-        }
-        if (changes.Any(c => !c.Item.CanChange))
-        {
-            await Dialogs.ShowAsync(Loc.T("Administrator rights needed"), Loc.T("Run Ti Toolbox as administrator to apply your configuration."));
-            return;
-        }
-
-        string list = string.Join('\n', changes.Select(c =>
-            (c.On ? Loc.F("{0}: turn on", c.Item.Name) : Loc.F("{0}: turn off", c.Item.Name)) + (!c.On && c.Item.OffWarning is string warning ? $"\n    {warning}" : "")));
-        ScrollViewer content = new() { MaxHeight = 360, Content = new TextBlock { Text = list, TextWrapping = TextWrapping.Wrap } };
-        if (!await Dialogs.ConfirmAsync(changes.Count == 1 ? Loc.T("Apply 1 change?") : Loc.F("Apply {0} changes?", changes.Count), content, Loc.T("Apply"))) return;
-
-        ProfilePanel.IsHitTestVisible = false;
-        ApplyRing.IsActive = true;
-        List<string> errors = [];
-        foreach ((TweakItem item, bool on) in changes)
-        {
-            if (await App.Tweaks.ApplyAsync(item, on) is string error) errors.Add($"{item.Name}: {error}");
-        }
-        ApplyRing.IsActive = false;
-        ProfilePanel.IsHitTestVisible = true;
-
-        string after = App.Tweaks.Pending switch
-        {
-            Core.Tweaks.AfterChange.Restart => " " + Loc.T("Restart your PC to finish."),
-            Core.Tweaks.AfterChange.SignOut => " " + Loc.T("Sign out of Windows and back in to finish."),
-            Core.Tweaks.AfterChange.Explorer => " " + Loc.T("Restart Explorer to finish."),
-            _ => "",
-        };
-        await (errors.Count == 0
-            ? Dialogs.ShowAsync(Loc.T("Configuration applied"), Loc.T("Your settings are in place.") + after)
-            : Dialogs.ShowAsync(Loc.T("Some changes failed"), string.Join("\n\n", errors)));
     }
 
     private async void OnSignOut(object sender, RoutedEventArgs e)
@@ -280,7 +240,7 @@ public sealed partial class HomePage : Page
                 Spacing = 16,
                 Children =
                 {
-                    new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Loc.T("Your account, favorites and saved configuration will be deleted, online and on this PC. This cannot be undone. Windows settings stay as they are.") },
+                    new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Loc.T("Your account and favorites will be deleted, online and on this PC. This cannot be undone.") },
                     new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Loc.T("Your browser opens next, to confirm that it is you.") },
                 },
             };
@@ -289,12 +249,12 @@ public sealed partial class HomePage : Page
         else if (App.Session.Online is null)
         {
             if (!await Dialogs.ConfirmAsync(Loc.T("Delete this account?"),
-                    Loc.T("Your saved theme and configuration will be deleted. Windows settings stay as they are."), Loc.T("Delete account"))) return;
+                    Loc.T("Your favorites, theme and language will be deleted from this PC. This cannot be undone."), Loc.T("Delete account"))) return;
         }
         else
         {
             string? typed = await Dialogs.AskPasswordAsync(Loc.T("Delete this account?"),
-                Loc.T("Your account, favorites and saved configuration will be deleted, online and on this PC. This cannot be undone. Windows settings stay as they are."),
+                Loc.T("Your account and favorites will be deleted, online and on this PC. This cannot be undone."),
                 Loc.T("Delete account"));
             if (typed is null) return;
             password = typed;

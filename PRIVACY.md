@@ -20,7 +20,7 @@ Bạn dùng được Ti Toolbox mà không cần tài khoản. Khi đó ứng d�
 
 **Nơi lưu:** Google Firebase (Authentication và Cloud Firestore) lưu và xử lý dữ liệu này thay chúng tôi. Google cũng có thể ghi lại thông tin kỹ thuật như địa chỉ IP để bảo mật. Xem [Firebase và quyền riêng tư](https://firebase.google.com/support/privacy).
 
-**Trên máy bạn:** nhật ký thay đổi, cấu hình đã lưu và một bản sao dữ liệu tài khoản nằm trong `%LOCALAPPDATA%\TiToolbox`. Nhật ký và cấu hình không được gửi đi.
+**Trên máy bạn:** nhật ký thay đổi và một bản sao dữ liệu tài khoản nằm trong `%LOCALAPPDATA%\TiToolbox`. Nhật ký không được gửi đi.
 
 **Cài phần mềm:** Ti Toolbox dùng winget của Microsoft để tải ứng dụng từ nhà phát hành. Các bên đó có chính sách riêng.
 
@@ -44,7 +44,7 @@ You can use Ti Toolbox without an account. The app then sends us no information 
 
 **Where it is stored:** Google Firebase (Authentication and Cloud Firestore) stores and processes this data for us. Google may also log technical information such as IP addresses for security. See [Privacy and Security in Firebase](https://firebase.google.com/support/privacy).
 
-**On your PC:** the change log, saved configurations and a copy of your account data are in `%LOCALAPPDATA%\TiToolbox`. The log and configurations are never sent.
+**On your PC:** the change log and a copy of your account data are in `%LOCALAPPDATA%\TiToolbox`. The log is never sent.
 
 **Installing software:** Ti Toolbox uses Microsoft's winget to download apps from their publishers, who have their own policies.
 

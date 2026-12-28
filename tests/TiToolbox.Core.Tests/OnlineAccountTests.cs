@@ -33,13 +33,11 @@ public sealed class OnlineAccountTests : IDisposable
         OnlineAccountStore first = Open("a");
         Assert.Null((await first.RegisterAsync(Email, Password)).Error);
         await first.UpdateAsync(p => Mark(p, "VideoLAN.VLC", "7zip.7zip") with { Theme = AppTheme.Dark, Language = AppLanguage.Chinese });
-        await first.UpdateAsync(p => p with { SavedTweaks = new Dictionary<string, bool> { ["Location"] = false } });
         await first.SyncAsync(read: false);
 
         UserProfile other = (await Open("b").SignInAsync(Email, Password)).Profile!;
         Assert.Equal(["VideoLAN.VLC", "7zip.7zip"], other.Favorites);
         Assert.Equal((AppTheme.Dark, AppLanguage.Chinese), (other.Theme, other.Language));
-        Assert.Null(other.SavedTweaks);
     }
 
     [Fact]

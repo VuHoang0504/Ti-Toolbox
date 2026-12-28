@@ -12,11 +12,6 @@ public sealed record UserProfile(string UserName)
 
     /// <summary>Ids of the apps this person marked on the Software page.</summary>
     public IReadOnlyList<string> Favorites { get; init; } = [];
-
-    /// <summary>Saved toggle states by toggle key; null until the person saves them.</summary>
-    public IReadOnlyDictionary<string, bool>? SavedTweaks { get; init; }
-
-    public DateTimeOffset? SavedAt { get; init; }
 }
 
 public sealed record AccountResult(UserProfile? Profile, string? Error = null);

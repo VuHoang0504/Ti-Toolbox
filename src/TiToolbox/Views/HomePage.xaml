@@ -85,31 +85,35 @@
 
                 <TextBlock x:Name="AccountTitle" Margin="0,32,0,12" Style="{StaticResource SectionTitleStyle}" />
                 <Border
-                    MaxWidth="560"
+                    MaxWidth="468"
                     Padding="24"
                     HorizontalAlignment="Left"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <Grid Width="510">
+                    <Grid Width="418">
                         <StackPanel x:Name="SignInPanel" Spacing="14">
                             <TextBlock x:Name="AccountInfo" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                            <TextBox x:Name="NameBox" />
-                            <PasswordBox x:Name="PasswordInput" Header="{services:T Key='Password'}" KeyDown="OnPasswordKeyDown" />
-                            <PasswordBox x:Name="RepeatInput" Header="{services:T Key='Repeat password'}" KeyDown="OnPasswordKeyDown" />
                             <InfoBar x:Name="SignInError" IsClosable="False" Severity="Error" />
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Button x:Name="SubmitButton" Click="OnSubmit" Style="{StaticResource AccentButtonStyle}" />
-                                <Button x:Name="ModeButton" Click="OnSwitchMode" />
-                                <HyperlinkButton x:Name="ResetButton" Click="OnResetPassword" Content="{services:T Key='Forgot password?'}" />
-                            </StackPanel>
                             <Button
                                 x:Name="GoogleButton"
-                                Height="40"
+                                Height="44"
                                 HorizontalAlignment="Stretch"
                                 AutomationProperties.Name="{services:T Key='Continue with Google'}"
                                 Click="OnGoogle">
+                                <!-- Google asks for the same light button in every theme. -->
+                                <Button.Resources>
+                                    <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+                                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#F2F6FC" />
+                                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E4EBF7" />
+                                    <SolidColorBrush x:Key="ButtonForeground" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#1F1F1F" />
+                                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#747775" />
+                                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#747775" />
+                                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#747775" />
+                                </Button.Resources>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                     <Viewbox Width="18" Height="18">
                                         <Canvas Width="48" Height="48">
@@ -119,42 +123,54 @@
                                             <Path Data="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" Fill="#34A853" />
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock Text="{services:T Key='Continue with Google'}" />
+                                    <TextBlock FontWeight="SemiBold" Text="{services:T Key='Continue with Google'}" />
                                 </StackPanel>
                             </Button>
+                            <HyperlinkButton x:Name="EmailButton" HorizontalAlignment="Center" Click="OnUseEmail" Content="{services:T Key='Use email and password'}" />
+                            <StackPanel x:Name="EmailPanel" Spacing="14">
+                                <TextBox x:Name="NameBox" />
+                                <PasswordBox x:Name="PasswordInput" Header="{services:T Key='Password'}" KeyDown="OnPasswordKeyDown" />
+                                <PasswordBox x:Name="RepeatInput" Header="{services:T Key='Repeat password'}" KeyDown="OnPasswordKeyDown" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Button x:Name="SubmitButton" Click="OnSubmit" Style="{StaticResource AccentButtonStyle}" />
+                                    <Button x:Name="ModeButton" Click="OnSwitchMode" />
+                                    <HyperlinkButton x:Name="ResetButton" Click="OnResetPassword" Content="{services:T Key='Forgot password?'}" />
+                                </StackPanel>
+                            </StackPanel>
                             <TextBlock
                                 x:Name="PrivacyText"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{services:T Key='Google Firebase stores your email, password, favorites, theme and language. You can delete your account at any time.'}"
+                                Text="{services:T Key='Google Firebase stores your email, favorites, theme and language, and a password only if you set one. You can delete your account at any time.'}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel x:Name="WaitPanel" Spacing="16" Visibility="Collapsed">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <ProgressRing x:Name="WaitRing" Width="20" Height="20" IsActive="False" />
-                                <TextBlock MaxWidth="470" Text="{services:T Key='Choose your Google account in the browser window that just opened.'}" TextWrapping="Wrap" />
+                                <TextBlock MaxWidth="380" Text="{services:T Key='Choose your Google account in the browser window that just opened.'}" TextWrapping="Wrap" />
                             </StackPanel>
                             <Button x:Name="WaitCancel" Click="OnCancelGoogle" Content="{services:T Key='Cancel'}" />
                         </StackPanel>
                         <StackPanel x:Name="ProfilePanel" Spacing="16">
-                            <TextBlock x:Name="SyncText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <PersonPicture x:Name="Picture" Width="56" Height="56" AutomationProperties.AccessibilityView="Raw" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock x:Name="NameText" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="SyncText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
                             <ComboBox
                                 x:Name="ThemeBox"
                                 MinWidth="200"
                                 Header="{services:T Key='App theme'}"
                                 SelectionChanged="OnThemeChanged" />
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="{services:T Key='General Configuration'}" />
-                                <TextBlock x:Name="SavedText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <Button x:Name="SaveButton" Click="OnSaveConfiguration" Content="{services:T Key='Save current configuration'}" />
-                                    <Button x:Name="ApplyButton" Click="OnApplyConfiguration" Content="{services:T Key='Apply my configuration'}" />
-                                    <ProgressRing x:Name="ApplyRing" Width="20" Height="20" IsActive="False" />
-                                </StackPanel>
-                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Button Click="OnSignOut" Content="{services:T Key='Sign out'}" />
-                                <Button Click="OnDeleteAccount" Content="{services:T Key='Delete account'}" />
+                                <HyperlinkButton Click="OnDeleteAccount" Content="{services:T Key='Delete account'}" />
                             </StackPanel>
                         </StackPanel>
                     </Grid>

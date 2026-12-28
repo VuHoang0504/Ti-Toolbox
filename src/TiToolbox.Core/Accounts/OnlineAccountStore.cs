@@ -7,7 +7,6 @@ namespace TiToolbox.Core.Accounts;
 /// <summary>
 /// Accounts in Firebase, with a copy on this PC. The app reads and changes the copy, so it
 /// works at once and without a connection; changes wait there until they reach Firebase.
-/// Saved configurations describe one PC and are never sent.
 /// </summary>
 public sealed class OnlineAccountStore(LocalAccountStore local, FirebaseClient firebase, string filePath, GoogleSignIn? google = null) : IOnlineAccounts
 {

@@ -22,12 +22,10 @@ public sealed class AccountTests : IDisposable
         await Open().UpdateAsync(p => p with
         {
             Theme = AppTheme.Dark,
-            SavedTweaks = new Dictionary<string, bool> { ["Location"] = false },
         });
 
         UserProfile? restored = await Open().GetSignedInAsync();
         Assert.Equal(AppTheme.Dark, restored!.Theme);
-        Assert.False(restored.SavedTweaks!["Location"]);
     }
 
     [Fact]
@@ -56,10 +54,10 @@ public sealed class AccountTests : IDisposable
     }
 
     [Fact]
-    public async Task Accounts_from_before_favorites_still_open()
+    public async Task Accounts_from_earlier_versions_still_open()
     {
         await Open().RegisterAsync("Sample", "test-password");
-        string old = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(FilePath), "\"Favorites\": \\[\\],\\s*", "");
+        string old = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(FilePath), "\"Favorites\": \\[\\]", "\"SavedTweaks\": { \"Location\": false }, \"SavedAt\": null");
         Assert.DoesNotContain("Favorites", old);
         File.WriteAllText(FilePath, old);
         Assert.Empty((await Open().GetSignedInAsync())!.Favorites);

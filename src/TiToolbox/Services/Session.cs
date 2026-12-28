@@ -135,9 +135,6 @@ public sealed class Session(IAccountStore store)
         App.Window.ApplyLanguage(Language);
     }
 
-    public Task SaveTweaksAsync(IReadOnlyDictionary<string, bool> states) =>
-        UpdateAsync(p => p with { SavedTweaks = states, SavedAt = DateTimeOffset.Now });
-
     public bool IsFavorite(string appId) => Profile?.Favorites.Contains(appId, StringComparer.OrdinalIgnoreCase) == true;
 
     public Task SetFavoriteAsync(string appId, bool favorite) => UpdateAsync(p =>
