@@ -21,7 +21,7 @@ public sealed partial record FirebaseConfig(string ProjectId, string ApiKey)
     /// <summary>The OAuth client of type "Desktop app". Without it, there is no Google button.</summary>
     public string GoogleClientId { get; init; } = "";
 
-    /// <summary>Only for clients that Google asks it for. Anyone can read it in a desktop app, so Google does not rely on it.</summary>
+    /// <summary>Google asks for it, but does not rely on it: anyone can read it in a desktop app.</summary>
     public string GoogleClientSecret { get; init; } = "";
 
     /// <summary>Null while no project is filled in; accounts then stay on this PC.</summary>

@@ -66,10 +66,10 @@ The `apiKey` only names the project, so it may be in the app. Never put a **serv
 
 1. In Firebase, open **Authentication → Sign-in method → Add new provider → Google**, enable it, pick a support email and choose **Save**.
 2. Open [Google Cloud: Clients](https://console.cloud.google.com/auth/clients), pick the same project, choose **Create client** and the type **Desktop app**.
-3. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) to `googleClientId` in `firebase.json`. While it is empty, the button is hidden.
+3. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) to `googleClientId`, and the **Client secret** to `googleClientSecret`, in `firebase.json`. While `googleClientId` is empty, the button is hidden.
 4. Under **Audience** on that site, the status must be **In production**. With **Testing**, only the test users you list can sign in.
 
-People sign in with their own browser, so the app never sees their Google password. If Google reports a missing `client_secret`, add it to `firebase.json` as `googleClientSecret`.
+People sign in with their own browser, so the app never sees their Google password. Google requires the client secret to complete a sign-in, but does not treat it as a secret for the type **Desktop app**, because anyone with the app can read it. Still, keep `firebase.json` off GitHub.
 
 ## Change the links and apps
 

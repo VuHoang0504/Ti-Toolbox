@@ -85,10 +85,10 @@ Gói miễn phí **Spark** là đủ, không cần thêm thẻ thanh toán.
 
 1. Trong Firebase, mở **Authentication → Sign-in method → Add new provider → Google**, bật lên, chọn email hỗ trợ rồi bấm **Save**.
 2. Mở [Google Cloud: Clients](https://console.cloud.google.com/auth/clients), chọn đúng dự án Firebase, bấm **Create client** và chọn loại **Desktop app**.
-3. Chép **Client ID** (kết thúc bằng `.apps.googleusercontent.com`) vào `googleClientId` trong `firebase.json`. Để trống thì nút không hiện.
+3. Chép **Client ID** (kết thúc bằng `.apps.googleusercontent.com`) vào `googleClientId`, và **Client secret** vào `googleClientSecret` trong `firebase.json`. Để trống `googleClientId` thì nút không hiện.
 4. Ở mục **Audience** của trang đó, trạng thái phải là **In production**. Nếu là **Testing**, chỉ những người bạn thêm vào danh sách thử mới đăng nhập được.
 
-Người dùng đăng nhập trong trình duyệt của họ, nên ứng dụng không thấy mật khẩu Google. Nếu Google báo thiếu `client_secret`, thêm nó vào `firebase.json` với tên `googleClientSecret`.
+Người dùng đăng nhập trong trình duyệt của họ, nên ứng dụng không thấy mật khẩu Google. Google bắt buộc có Client secret khi đổi mã đăng nhập, nhưng không coi nó là bí mật với loại **Desktop app**, vì ai có ứng dụng cũng đọc được. Dù vậy, đừng đưa `firebase.json` lên GitHub.
 
 ### Thêm ứng dụng hoặc đổi link
 
