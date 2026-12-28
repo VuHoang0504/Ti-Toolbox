@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Each person can only reach their own document, and only store what Ti Toolbox saves.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isValid(data) {
+        return data.keys().hasOnly(['favorites', 'theme', 'language'])
+          && data.get('favorites', []) is list
+          && data.get('favorites', []).size() <= 500
+          && data.get('theme', 'System') in ['System', 'Light', 'Dark']
+          && data.get('language', 'System') in ['System', 'English', 'Vietnamese', 'Chinese'];
+      }
+
+      allow get, delete: if isOwner();
+      allow create, update: if isOwner() && isValid(request.resource.data);
+    }
+  }
+}

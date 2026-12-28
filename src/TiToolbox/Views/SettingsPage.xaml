@@ -1,0 +1,56 @@
+<Page
+    x:Class="TiToolbox.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:local="using:TiToolbox.Controls"
+    xmlns:services="using:TiToolbox.Services">
+    <ScrollViewer Padding="{StaticResource PagePadding}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleStyle}" Text="{services:T Key='Settings'}" />
+            <controls:SettingsCard
+                Description="{services:T Key='Light, dark, or the same as Windows'}"
+                Header="{services:T Key='App theme'}"
+                Style="{StaticResource RowCardStyle}">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox
+                    x:Name="ThemeBox"
+                    MinWidth="160"
+                    AutomationProperties.Name="{services:T Key='App theme'}"
+                    SelectionChanged="OnThemeChanged" />
+            </controls:SettingsCard>
+            <controls:SettingsCard
+                Description="{services:T Key='Language of Ti Toolbox. Windows keeps its own language'}"
+                Header="{services:T Key='Language'}"
+                Style="{StaticResource RowCardStyle}">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xF2B7;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox
+                    x:Name="LanguageBox"
+                    MinWidth="160"
+                    AutomationProperties.Name="{services:T Key='Language'}"
+                    SelectionChanged="OnLanguageChanged" />
+            </controls:SettingsCard>
+            <local:LinkCard
+                Activated="OnOpenData"
+                Description="{services:T Key='Accounts and the log of every change'}"
+                Header="{services:T Key='Data folder'}"
+                Style="{StaticResource RowCardStyle}">
+                <local:LinkCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </local:LinkCard.HeaderIcon>
+                <local:LinkCard.ActionIcon>
+                    <FontIcon Glyph="&#xE8A7;" />
+                </local:LinkCard.ActionIcon>
+            </local:LinkCard>
+            <controls:SettingsCard x:Name="AboutCard" Header="Ti Toolbox" Style="{StaticResource RowCardStyle}">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE946;" />
+                </controls:SettingsCard.HeaderIcon>
+            </controls:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

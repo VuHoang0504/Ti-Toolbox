@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+publish/
+*.user
+
+# Your own Firebase project; see firebase.example.json
+src/TiToolbox/Assets/firebase.json
