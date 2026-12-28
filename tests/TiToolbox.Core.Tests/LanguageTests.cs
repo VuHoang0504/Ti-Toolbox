@@ -43,6 +43,8 @@ public sealed partial class LanguageTests
             if (tweak.Choices is var (on, off)) texts.UnionWith([on, off]);
             if (tweak.OffWarning is string warning) texts.Add(warning);
         }
+        texts.UnionWith(SoftwareCatalog.Categories);
+        texts.Add("All");
         foreach (SoftwareApp app in SoftwareCatalog.Load(Path.Combine(Source(), "TiToolbox", "Assets", "software.json")))
         {
             if (app.Note is string note) texts.Add(note);

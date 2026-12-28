@@ -19,7 +19,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationIcon>Assets\TiToolbox.ico</ApplicationIcon>
     <Product>Ti Toolbox</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
   <!-- Release changes Windows settings, so it asks for administrator rights. Debug
        runs without them, which locks the settings that need them. -->

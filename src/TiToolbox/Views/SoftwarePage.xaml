@@ -2,8 +2,32 @@
     x:Class="TiToolbox.Views.SoftwarePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:local="using:TiToolbox.Views"
     xmlns:services="using:TiToolbox.Services">
+    <Page.Resources>
+        <ResourceDictionary>
+            <!--  Some accent colors make the text of a chosen button hard to read, so these use black and white  -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource TextFillColorPrimary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource TextFillColorInverse}" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource TextFillColorSecondary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource TextFillColorInverse}" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource TextFillColorSecondary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource TextFillColorInverse}" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource TextFillColorPrimary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource TextFillColorInverse}" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource TextFillColorSecondary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource TextFillColorInverse}" />
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource TextFillColorSecondary}" />
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource TextFillColorInverse}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <CollectionViewSource x:Key="Groups" x:Name="Groups" IsSourceGrouped="True" />
+        </ResourceDictionary>
+    </Page.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -12,7 +36,12 @@
         </Grid.RowDefinitions>
         <StackPanel Padding="{StaticResource PagePadding}">
             <TextBlock Style="{StaticResource PageTitleStyle}" Text="{services:T Key='Install Software'}" />
-            <Grid Margin="0,0,0,16" ColumnSpacing="8">
+            <local:WrapPanel
+                x:Name="CategoryBar"
+                Margin="0,0,0,16"
+                AutomationProperties.Name="{services:T Key='Categories'}"
+                Spacing="6" />
+            <Grid Margin="0,0,0,12" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -24,12 +53,11 @@
                     PlaceholderText="{services:T Key='Search apps'}"
                     QueryIcon="Find"
                     TextChanged="OnSearch" />
-                <ComboBox
-                    x:Name="ViewBox"
+                <ToggleButton
+                    x:Name="InstalledButton"
                     Grid.Column="1"
-                    MinWidth="170"
-                    AutomationProperties.Name="{services:T Key='Sort and filter'}"
-                    SelectionChanged="OnViewChanged" />
+                    Click="OnInstalledOnly"
+                    Content="{services:T Key='Installed'}" />
                 <ToggleButton
                     x:Name="FavoritesButton"
                     Grid.Column="2"
@@ -69,76 +97,121 @@
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             TextWrapping="Wrap"
             Visibility="Collapsed" />
-        <ScrollViewer x:Name="AppScroller" Grid.Row="1" Padding="{StaticResource PagePadding}">
-            <ItemsControl x:Name="AppList" IsTabStop="False">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="services:SoftwareItem">
-                        <controls:SettingsCard Style="{StaticResource RowCardStyle}">
-                            <controls:SettingsCard.Header>
-                                <StackPanel Orientation="Horizontal" Spacing="16">
-                                    <Grid
-                                        Width="32"
-                                        Height="32"
-                                        Background="{x:Bind TileBrush}"
-                                        CornerRadius="6">
-                                        <Image Width="{x:Bind IconSize}" Height="{x:Bind IconSize}" Source="{x:Bind Icon}" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontWeight="SemiBold"
-                                            Foreground="White"
-                                            Text="{x:Bind Initial}"
-                                            Visibility="{x:Bind InitialVisibility}" />
-                                    </Grid>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Name}" />
-                                        <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind Note}"
-                                            Visibility="{x:Bind NoteVisibility}" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </controls:SettingsCard.Header>
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ProgressRing
-                                    Width="16"
-                                    Height="16"
-                                    IsActive="{x:Bind IsInstalling, Mode=OneWay}" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    VerticalAlignment="Center"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Text="{x:Bind StatusText, Mode=OneWay}" />
-                                <!--  Before the star, so the keyboard reaches it first  -->
-                                <CheckBox
-                                    Grid.Column="3"
-                                    MinWidth="0"
-                                    AutomationProperties.Name="{x:Bind Name}"
-                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
-                                <Button
-                                    Grid.Column="2"
-                                    Padding="8"
-                                    AutomationProperties.Name="{x:Bind FavoriteLabel, Mode=OneWay}"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Click="OnFavorite"
-                                    Tag="{x:Bind}"
-                                    ToolTipService.ToolTip="{x:Bind FavoriteLabel, Mode=OneWay}">
-                                    <FontIcon FontSize="16" Glyph="{x:Bind FavoriteGlyph, Mode=OneWay}" />
-                                </Button>
-                            </Grid>
-                        </controls:SettingsCard>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <!--  Only builds the cards in view, which keeps a long list fast  -->
+        <GridView
+            x:Name="AppList"
+            Grid.Row="1"
+            Padding="55,0,28,0"
+            AutomationProperties.Name="{services:T Key='Install Software'}"
+            ContainerContentChanging="OnCardShown"
+            IsItemClickEnabled="True"
+            ItemClick="OnCardClick"
+            ItemsSource="{x:Bind Groups.View, Mode=OneWay}"
+            SelectionMode="None"
+            SizeChanged="OnListResized">
+            <GridView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsWrapGrid AreStickyGroupHeadersEnabled="False" Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </GridView.ItemsPanel>
+            <GridView.GroupStyle>
+                <GroupStyle HidesIfEmpty="True">
+                    <GroupStyle.HeaderContainerStyle>
+                        <Style TargetType="GridViewHeaderItem">
+                            <Setter Property="Padding" Value="0,8,0,0" />
+                        </Style>
+                    </GroupStyle.HeaderContainerStyle>
+                    <GroupStyle.HeaderTemplate>
+                        <DataTemplate x:DataType="local:SoftwareGroup">
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind Title}" />
+                        </DataTemplate>
+                    </GroupStyle.HeaderTemplate>
+                </GroupStyle>
+            </GridView.GroupStyle>
+            <GridView.ItemContainerStyle>
+                <Style BasedOn="{StaticResource DefaultGridViewItemStyle}" TargetType="GridViewItem">
+                    <Setter Property="Margin" Value="0,0,8,8" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                </Style>
+            </GridView.ItemContainerStyle>
+            <GridView.ItemTemplate>
+                <DataTemplate x:DataType="services:SoftwareItem">
+                    <Grid
+                        Height="60"
+                        Padding="12,0,8,0"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        ColumnSpacing="4"
+                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind Tip, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid
+                            Width="32"
+                            Height="32"
+                            Background="{x:Bind TileBrush}"
+                            CornerRadius="6">
+                            <Image Width="{x:Bind IconSize}" Height="{x:Bind IconSize}" Source="{x:Bind Icon}" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Foreground="White"
+                                Text="{x:Bind Initial}"
+                                Visibility="{x:Bind InitialVisibility}" />
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock
+                                MaxLines="2"
+                                Text="{x:Bind Name}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Detail, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap"
+                                Visibility="{x:Bind DetailVisibility, Mode=OneWay}" />
+                        </StackPanel>
+                        <ProgressRing
+                            Grid.Column="2"
+                            Width="16"
+                            Height="16"
+                            MinWidth="0"
+                            IsActive="{x:Bind IsInstalling, Mode=OneWay}"
+                            Visibility="{x:Bind IsInstalling, Mode=OneWay}" />
+                        <!--  Before the star, so the keyboard reaches it first  -->
+                        <CheckBox
+                            Grid.Column="4"
+                            MinWidth="0"
+                            AutomationProperties.Name="{x:Bind Name}"
+                            IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+                        <Button
+                            Grid.Column="3"
+                            Padding="6"
+                            AutomationProperties.Name="{x:Bind FavoriteLabel, Mode=OneWay}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="OnFavorite"
+                            Tag="{x:Bind}"
+                            ToolTipService.ToolTip="{x:Bind FavoriteLabel, Mode=OneWay}">
+                            <FontIcon FontSize="16" Glyph="{x:Bind FavoriteGlyph, Mode=OneWay}" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </GridView.ItemTemplate>
+        </GridView>
         <Grid Grid.Row="2" Padding="55,16,36,20" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

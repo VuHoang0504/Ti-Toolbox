@@ -16,8 +16,13 @@ public sealed partial class SoftwareItem(SoftwareApp app) : ObservableObject
     public string Name => App.Name;
     public string Initial => App.Name[..1].ToUpperInvariant();
     public Visibility InitialVisibility => App.Icon is null ? Visibility.Visible : Visibility.Collapsed;
-    public string Note => App.Note is string note ? Loc.T(note) : "";
-    public Visibility NoteVisibility => App.Note is null ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Under the name: how the installation goes, or else what the app is.</summary>
+    public string Detail => StatusText.Length > 0 ? StatusText : App.Note is string note ? Loc.T(note) : "";
+    public Visibility DetailVisibility => Detail.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>The whole text, because the card cuts off long lines.</summary>
+    public string Tip => string.Join('\n', new[] { Name, App.Note is string note ? Loc.T(note) : "", StatusText }.Where(t => t.Length > 0));
     public Brush? TileBrush { get; } = app.Icon is not null && app.Color is null ? null : new SolidColorBrush(ParseColor(app.Color ?? ""));
     public double IconSize => App.Color is null ? 32 : 24;
     public ImageSource? Icon { get; } = app.Icon is null ? null
@@ -41,7 +46,7 @@ public sealed partial class SoftwareItem(SoftwareApp app) : ObservableObject
     public partial bool IsInstalling { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(Detail), nameof(DetailVisibility), nameof(Tip))]
     public partial LocText? Status { get; set; }
 
     public string StatusText => Status?.ToString() ?? "";

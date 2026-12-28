@@ -10,7 +10,7 @@ Ti Toolbox giúp bạn thiết lập Windows nhanh hơn: cài nhiều ứng dụ
 
 ## Tính năng
 
-- **Phần mềm:** chọn trong 52 ứng dụng phổ biến rồi cài tất cả bằng một nút. Có ô tìm kiếm, sắp xếp A đến Z hoặc Z đến A, và lọc ứng dụng đã cài.
+- **Phần mềm:** chọn trong 251 ứng dụng, chia thành 10 mục như Trình duyệt, Lập trình, Trò chơi, rồi cài tất cả bằng một nút. Có thanh chọn mục, ô tìm kiếm và lọc ứng dụng đã cài.
 - **Yêu thích:** đánh dấu sao những ứng dụng hay dùng để tìm lại nhanh. Cần đăng nhập.
 - **Cấu hình chung:** 26 công tắc cho Windows Update, tính năng AI, chia sẻ tệp, vị trí, ngủ đông, Game Bar và nhiều mục khác.
 - **Tinh chỉnh giao diện:** 28 tùy chọn cho menu Start, menu chuột phải, File Explorer, hiệu ứng chuyển động và màn hình khóa.
@@ -28,7 +28,7 @@ Ti Toolbox giúp bạn thiết lập Windows nhanh hơn: cài nhiều ứng dụ
 
 ## Cách dùng
 
-1. Mở `TiToolbox.exe` trong thư mục ứng dụng. Nếu tự build, đó là thư mục `publish`. Muốn dùng trên máy khác, hãy chép cả thư mục, không chỉ file `.exe`.
+1. Mở `TiToolbox.exe`. Bản một file dùng được ngay, không cần cài thêm gì; lần đầu mở sẽ lâu hơn vì ứng dụng tự giải nén.
 2. Bấm **Yes** khi Windows hỏi quyền quản trị.
 3. Đổi ngôn ngữ ở **Settings → Language**.
 
@@ -61,7 +61,10 @@ Viết bằng C#, .NET 10 và WinUI 3. Cần .NET 10 SDK trở lên.
 dotnet test tests\TiToolbox.Core.Tests                   # chạy test
 dotnet build src\TiToolbox                               # Debug: không cần quyền quản trị, nhiều công tắc bị khóa
 dotnet publish src\TiToolbox -c Release -o publish       # Release: yêu cầu quyền quản trị
+dotnet publish src\TiToolbox -c Release -p:PublishProfile=OneFile   # một file để chia sẻ: dist\TiToolbox.exe
 ```
+
+Muốn dùng bản trong `publish` trên máy khác thì chép cả thư mục. File trong `dist` đã gồm mọi thứ, kể cả `firebase.json` trên máy bạn lúc build, nên người dùng đăng nhập được ngay.
 
 | Thư mục | Nội dung |
 | --- | --- |
@@ -95,7 +98,7 @@ Người dùng đăng nhập trong trình duyệt của họ, nên ứng dụng 
 Sửa file trong `src\TiToolbox\Assets` rồi publish lại, hoặc sửa thẳng bản trong `publish\Assets`.
 
 - `links.json`: link `https://` cho thẻ GitHub và Discord. Để trống thì thẻ hiện "Sắp có".
-- `software.json`: danh sách ứng dụng. Tìm id bằng lệnh `winget search <tên>`.
+- `software.json`: danh sách ứng dụng. Tìm id bằng lệnh `winget search <tên>`. `category` là tên mục bằng tiếng Anh, ví dụ `Browsers`.
 
 | Trường | Ý nghĩa |
 | --- | --- |

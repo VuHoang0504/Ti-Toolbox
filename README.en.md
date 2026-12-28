@@ -10,7 +10,7 @@ Ti Toolbox sets up Windows faster: install many apps in one go, switch Windows f
 
 ## Features
 
-- **Software:** pick from 52 popular apps and install them with one button. Search, sort A to Z or Z to A, or show only installed apps.
+- **Software:** pick from 251 apps in 10 categories, such as Browsers, Development and Games, and install them with one button. Choose a category, search, or show only installed apps.
 - **Favorites:** star the apps you use most to find them again quickly. Needs an account.
 - **General Configuration:** 26 switches for Windows Update, AI features, file sharing, location, hibernation, Game Bar and more.
 - **Interface Tweaks:** 28 options for the Start menu, context menu, File Explorer, animations and lock screen.
@@ -28,7 +28,7 @@ Ti Toolbox sets up Windows faster: install many apps in one go, switch Windows f
 
 ## Use
 
-Open `TiToolbox.exe` in the app folder (`publish` if you build it yourself) and choose **Yes** when Windows asks for administrator rights. To use it on another PC, copy the whole folder, not just the `.exe`.
+Open `TiToolbox.exe` in the app folder (`publish` if you build it yourself) and choose **Yes** when Windows asks for administrator rights. The one-file version needs nothing else.
 
 The `.exe` is not digitally signed, so Windows SmartScreen may warn when it was downloaded from the internet. Only run a copy from a source you trust.
 
@@ -48,7 +48,10 @@ Built with C#, .NET 10 and WinUI 3. Needs the .NET 10 SDK or later.
 dotnet test tests\TiToolbox.Core.Tests
 dotnet build src\TiToolbox                               # Debug: no administrator rights, most toggles locked
 dotnet publish src\TiToolbox -c Release -o publish       # Release: asks for administrator rights
+dotnet publish src\TiToolbox -c Release -p:PublishProfile=OneFile   # one file to share: dist\TiToolbox.exe
 ```
+
+To use the `publish` version on another PC, copy the whole folder. The file in `dist` holds everything, including the `firebase.json` on your PC when you build, so people can sign in right away. It unpacks itself at the first start, which takes longer.
 
 ## Turn on online accounts (Firebase)
 
@@ -76,7 +79,7 @@ People sign in with their own browser, so the app never sees their Google passwo
 Edit these in `src\TiToolbox\Assets` and publish again, or edit the copies in `publish\Assets`.
 
 - `links.json`: `https://` addresses for the GitHub and Discord cards. An empty one shows "Coming soon".
-- `software.json`: the app list. Find an id with `winget search <name>`.
+- `software.json`: the app list. Find an id with `winget search <name>`. `category` is one of the names on the Software page, such as `Browsers`.
 
 | Field | Meaning |
 | --- | --- |

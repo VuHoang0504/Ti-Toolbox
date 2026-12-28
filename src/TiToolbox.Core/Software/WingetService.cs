@@ -96,10 +96,17 @@ public sealed class WingetService
         return ids;
     }
 
+    public static string[] InstallArguments(SoftwareApp app) =>
+        ["install", "--exact", "--id", app.Id, "--source", app.Source, app.Interactive ? "--interactive" : "--silent",
+            "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity",
+            .. app.Location is string folder ? (string[])["--location", Environment.ExpandEnvironmentVariables(folder)] : []];
+
+    private static string CommandLine(string[] arguments) =>
+        string.Join(' ', arguments.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
+
     public async Task<InstallResult> InstallAsync(SoftwareApp app)
     {
-        string[] arguments = ["install", "--exact", "--id", app.Id, "--source", app.Source, app.Interactive ? "--interactive" : "--silent",
-            "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
+        string[] arguments = InstallArguments(app);
         try
         {
             Log.Info($"Installing {app.Id}");
@@ -110,7 +117,7 @@ public sealed class WingetService
             }
             else if (app.RunAsUser && InteractiveUser.IsElevated)
             {
-                exitCode = await InteractiveUser.RunUnelevatedAsync(Executable, string.Join(' ', arguments));
+                exitCode = await InteractiveUser.RunUnelevatedAsync(Executable, CommandLine(arguments));
             }
             else
             {
@@ -118,7 +125,7 @@ public sealed class WingetService
                 exitCode = result.ExitCode;
                 if (exitCode != 0) Log.Info(result.Output);
                 if (exitCode == ProhibitsElevation && InteractiveUser.IsElevated)
-                    exitCode = await InteractiveUser.RunUnelevatedAsync(Executable, string.Join(' ', arguments));
+                    exitCode = await InteractiveUser.RunUnelevatedAsync(Executable, CommandLine(arguments));
             }
             Log.Info($"{app.Id} exited 0x{exitCode:X8}");
             return Describe(exitCode);

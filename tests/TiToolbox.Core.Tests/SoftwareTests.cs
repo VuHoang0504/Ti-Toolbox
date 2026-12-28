@@ -11,6 +11,30 @@ public sealed class SoftwareTests
         IReadOnlyList<SoftwareApp> apps = SoftwareCatalog.Load(Path.Combine(AppContext.BaseDirectory, "software.json"));
         Assert.NotEmpty(apps);
         Assert.Equal(apps.Count, apps.Select(a => a.Id).Distinct().Count());
+        Assert.Equal(apps.Count, apps.Select(a => a.Name).Distinct().Count());
+        Assert.Equal(SoftwareCatalog.Categories, apps.Select(a => a.Category).Distinct());
+    }
+
+    [Fact]
+    public void Every_logo_is_there_and_used()
+    {
+        string folder = Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "..", "src", "TiToolbox", "Assets");
+        IEnumerable<string> named = SoftwareCatalog.Load(Path.Combine(folder, "software.json")).Where(a => a.Icon is not null).Select(a => a.Icon + ".png").Distinct();
+        Assert.Equal(named.Order(StringComparer.Ordinal), Directory.GetFiles(Path.Combine(folder, "Apps"), "*.png").Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
+    }
+
+    private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
+
+    [Fact]
+    public void Unknown_categories_are_refused() =>
+        Assert.Throws<JsonException>(() => SoftwareCatalog.Parse("""[{ "name": "X", "id": "X.Y", "category": "Other" }]"""));
+
+    [Fact]
+    public void Install_folder_is_passed_on_with_its_variables_filled_in()
+    {
+        SoftwareApp app = new() { Name = "X", Id = "X.Y", Location = @"%SystemRoot%\My App" };
+        Assert.Equal(["--location", Environment.GetEnvironmentVariable("SystemRoot") + @"\My App"], WingetService.InstallArguments(app)[^2..]);
+        Assert.DoesNotContain("--location", WingetService.InstallArguments(app with { Location = null }));
     }
 
     [Fact]
